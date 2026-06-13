@@ -1,21 +1,29 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 
-from sklearn.cluster import KMeans
-from sklearn_extra.cluster import KMedoids
+import plotly.express as px
+import plotly.graph_objects as go
+
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 
+from sklearn.cluster import KMeans, DBSCAN
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import silhouette_score
+
+try:
+    import hdbscan
+    HDBSCAN_AVAILABLE = True
+except:
+    HDBSCAN_AVAILABLE = False
+
 st.set_page_config(
-    page_title="Wholesale Customers Clustering",
+    page_title="Insight-House | Customer Segmentation Engine",
     layout="wide"
 )
 
-st.title("🛒 Wholesale Customers Segmentation")
-st.write("Visualization of K-Means vs K-Medoids Clustering Analysis")
+st.title("🧠 Insight-House – Customer Segmentation Engine")
 
 @st.cache_data
 def load_data():
@@ -24,75 +32,100 @@ def load_data():
 data = load_data()
 
 st.subheader("📊 Dataset Overview")
-st.write("Shape:", data.shape)
 st.dataframe(data.head())
 
-st.subheader("📈 Summary Statistics")
+st.write("Shape:", data.shape)
+
+st.subheader("📈 Statistical Summary")
 st.dataframe(data.describe().T)
 
-st.subheader("🔗 Correlation Matrix")
-fig, ax = plt.subplots(figsize=(8, 6))
-sns.heatmap(data.corr(), annot=True, cmap="coolwarm", ax=ax)
-st.pyplot(fig)
-
 X = data.select_dtypes(include=[np.number])
+
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
-
-st.success("Data standardized successfully!")
-
-k = 3  
-
-kmeans = KMeans(n_clusters=k, random_state=42)
-kmeans_labels = kmeans.fit_predict(X_scaled)
-
-kmedoids = KMedoids(n_clusters=k, random_state=42, method="pam")
-kmedoids_labels = kmedoids.fit_predict(X_scaled)
-
-data["KMeans_Cluster"] = kmeans_labels
-data["KMedoids_Cluster"] = kmedoids_labels
-
-st.subheader("🧠 Clustering Results (first 10 rows)")
-st.dataframe(data.head(10))
 
 pca = PCA(n_components=2)
 X_pca = pca.fit_transform(X_scaled)
 
-st.subheader("🎨 K-Means Clusters (2D PCA)")
-fig1, ax1 = plt.subplots(figsize=(8, 6))
-scatter = ax1.scatter(X_pca[:,0], X_pca[:,1], c=kmeans_labels, cmap='viridis', s=50)
-ax1.set_xlabel("PCA 1")
-ax1.set_ylabel("PCA 2")
-ax1.set_title("K-Means Clustering (2D PCA)")
-plt.colorbar(scatter, ax=ax1, label='Cluster')
-st.pyplot(fig1)
+pca_df = pd.DataFrame(X_pca, columns=["PC1", "PC2"])
 
-st.subheader("🎨 K-Medoids Clusters (2D PCA)")
-fig2, ax2 = plt.subplots(figsize=(8, 6))
-scatter2 = ax2.scatter(X_pca[:,0], X_pca[:,1], c=kmedoids_labels, cmap='coolwarm', s=50)
-ax2.set_xlabel("PCA 1")
-ax2.set_ylabel("PCA 2")
-ax2.set_title("K-Medoids Clustering (2D PCA)")
-plt.colorbar(scatter2, ax=ax2, label='Cluster')
-st.pyplot(fig2)
+st.sidebar.header("⚙️ Clustering Controls")
 
-st.subheader("📉 Elbow Method Comparison")
-inertia_kmeans = []
-inertia_kmedoids = []
-K_range = range(2, 11)
+algo = st.sidebar.selectbox(
+    "Choose Algorithm",
+    ["K-Means", "DBSCAN", "GMM", "HDBSCAN"]
+)
 
-for i in K_range:
-    inertia_kmeans.append(KMeans(n_clusters=i, random_state=42).fit(X_scaled).inertia_)
-    inertia_kmedoids.append(KMedoids(n_clusters=i, random_state=42).fit(X_scaled).inertia_)
+labels = None
+model = None
 
-fig3, ax3 = plt.subplots(figsize=(10,5))
-ax3.plot(K_range, inertia_kmeans, marker='o', label="K-Means")
-ax3.plot(K_range, inertia_kmedoids, marker='o', label="K-Medoids")
-ax3.set_xlabel("Number of Clusters (k)")
-ax3.set_ylabel("Inertia")
-ax3.set_title("Elbow Method Comparison")
-ax3.legend()
-ax3.grid(True)
-st.pyplot(fig3)
+if algo == "K-Means":
+    k = st.sidebar.slider("Number of Clusters (k)", 2, 10, 3)
+    model = KMeans(n_clusters=k, random_state=42)
+    labels = model.fit_predict(X_scaled)
 
-st.success("Visualization complete!")
+elif algo == "DBSCAN":
+    eps = st.sidebar.slider("eps", 0.1, 5.0, 1.5)
+    min_samples = st.sidebar.slider("min_samples", 2, 20, 5)
+
+    model = DBSCAN(eps=eps, min_samples=min_samples)
+    labels = model.fit_predict(X_scaled)
+
+elif algo == "GMM":
+    k = st.sidebar.slider("Number of Components", 2, 10, 3)
+    model = GaussianMixture(n_components=k, random_state=42)
+    labels = model.fit_predict(X_scaled)
+
+elif algo == "HDBSCAN":
+    if HDBSCAN_AVAILABLE:
+        min_cluster_size = st.sidebar.slider("min_cluster_size", 5, 50, 15)
+        model = hdbscan.HDBSCAN(min_cluster_size=min_cluster_size)
+        labels = model.fit_predict(X_scaled)
+    else:
+        st.error("HDBSCAN is not installed. Run: pip install hdbscan")
+
+data["Cluster"] = labels
+pca_df["Cluster"] = labels
+
+st.subheader("📊 Cluster Evaluation")
+
+if len(set(labels)) > 1 and -1 not in set(labels):
+    sil = silhouette_score(X_scaled, labels)
+    st.metric("Silhouette Score", round(sil, 3))
+else:
+    st.warning("Silhouette Score not available (noise/outliers detected or single cluster).")
+
+st.subheader("🎨 Cluster Visualization (PCA 2D)")
+
+fig = px.scatter(
+    pca_df,
+    x="PC1",
+    y="PC2",
+    color=pca_df["Cluster"].astype(str),
+    title=f"{algo} Clustering Visualization",
+    opacity=0.8
+)
+
+st.plotly_chart(fig, use_container_width=True)
+
+st.subheader("📌 Cluster Distribution")
+
+cluster_counts = data["Cluster"].value_counts().reset_index()
+cluster_counts.columns = ["Cluster", "Count"]
+
+fig2 = px.bar(cluster_counts, x="Cluster", y="Count", text="Count")
+st.plotly_chart(fig2, use_container_width=True)
+
+st.subheader("🧾 Clustered Data Preview")
+st.dataframe(data.head(20))
+
+st.subheader("🧠 Automated Insights")
+
+st.markdown(f"""
+- Selected Algorithm: **{algo}**
+- Total Clusters Found: **{len(set(labels))}**
+- Noise Points (if any): **{list(labels).count(-1) if -1 in labels else 0}**
+- PCA explains most variance in 2D projection for visualization
+""")
+
+st.success("Insight-House pipeline executed successfully 🚀")

@@ -1,7 +1,9 @@
+streamlit
 pandas
 numpy
 matplotlib
 seaborn
+plotly
 scikit-learn
 scikit-learn-extra
-streamlit
+hdbscan

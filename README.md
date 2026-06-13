@@ -1,61 +1,83 @@
-# 🛒 Insight-House
-# Wholesale Customers Segmentation Dashboard
+# 🧠 Insight-House – Customer Segmentation Engine
 
-An interactive **Streamlit dashboard** that compares **K-Means** and **K-Medoids** clustering techniques for customer segmentation using the Wholesale Customers dataset.
+Insight-House is an interactive machine learning dashboard that performs advanced customer segmentation using multiple clustering algorithms and visualizes results in real time.
 
-Working Demo : https://youtu.be/CBDUrheYmoQ
+---
 
 ## 🚀 Features
-- Interactive data exploration and visualization
-- Data standardization using StandardScaler
-- Customer segmentation using:
-  - K-Means
-  - K-Medoids
-- PCA-based 2D cluster visualization
-- Correlation heatmap for feature analysis
-- Elbow method comparison for optimal cluster selection
 
-## 🧠 Clustering Workflow
-1. Load and explore the dataset
-2. Standardize numerical features
-3. Apply K-Means and K-Medoids clustering
-4. Reduce dimensionality using PCA
-5. Visualize and compare clustering results
-6. Analyze optimal cluster count using the Elbow method
+* 📊 Upload and explore customer datasets
+* 🧠 Multiple clustering algorithms:
+  * K-Means
+  * DBSCAN
+  * Gaussian Mixture Models (GMM)
+  * HDBSCAN
+* 📉 Automatic feature scaling (StandardScaler)
+* 🔍 Dimensionality reduction using PCA
+* 📈 Interactive visualizations with Plotly
+* 📊 Cluster evaluation using Silhouette Score
+* ⚡ Real-time parameter tuning via Streamlit sidebar
 
-## 🎨 Visualizations Included
-- Correlation matrix heatmap
-- Cluster assignments
-- K-Means vs K-Medoids PCA scatter plots
-- Elbow method inertia comparison
+---
 
-## 🛠️ Tech Stack
-- Python
-- Pandas
-- NumPy
-- Scikit-learn
-- Scikit-learn-Extra
-- Streamlit
-- Matplotlib
-- Seaborn
+## 🧠 Algorithms Used
 
-## ▶️ How to Run
-1. Clone the repository:
-```bash
+### 🔹 K-Means
+
+* Partition-based clustering
+* Requires predefined number of clusters (k)
+
+### 🔹 DBSCAN
+
+* Density-based clustering
+* Detects noise/outliers automatically
+
+### 🔹 Gaussian Mixture Model (GMM)
+
+* Probabilistic clustering
+* Soft clustering (data points can belong to multiple clusters)
+
+### 🔹 HDBSCAN
+
+* Hierarchical density-based clustering
+* Automatically determines cluster structure
+
+---
+
+## 🛠️ Installation
+
+```bash id="cmdA"
 git clone https://github.com/abdullahwaseem404/Insight-House.git
-```
-2. Install dependencies:
-```bash
 pip install -r requirements.txt
 ```
-3. Run the Streamlit app:
-```bash
+
+---
+
+## ▶️ Run the App
+
+```bash id="cmdB"
 streamlit run app.py
 ```
 
-## 💡 Use Cases
+---
 
-* Customer segmentation analysis
-* Comparing clustering algorithms
-* Unsupervised learning demonstrations
-* Business intelligence dashboards
+## 🎯 How It Works
+
+1. Dataset is loaded and displayed
+2. Numerical features are scaled using StandardScaler
+3. PCA reduces data to 2D for visualization
+4. User selects clustering algorithm and parameters
+5. Model assigns clusters to customers
+6. Results are visualized using interactive charts
+
+---
+
+## 📈 Outputs
+
+* 🎨 PCA-based cluster visualization
+* 📊 Cluster distribution bar chart
+* 🧾 Clustered dataset preview
+* 🧠 Automated insights summary
+* 📏 Silhouette score for evaluation
+
+---

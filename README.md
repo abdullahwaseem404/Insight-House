@@ -1,83 +1,77 @@
 # 🧠 Insight-House – Customer Segmentation Engine
 
-Insight-House is an interactive machine learning dashboard that performs advanced customer segmentation using multiple clustering algorithms and visualizes results in real time.
-
----
+Insight-House is an interactive machine learning dashboard that performs customer segmentation using multiple clustering algorithms and provides real-time visual analysis of customer groups.
 
 ## 🚀 Features
 
-* 📊 Upload and explore customer datasets
+* 📊 Customer dataset exploration and statistical analysis
 * 🧠 Multiple clustering algorithms:
+
   * K-Means
   * DBSCAN
   * Gaussian Mixture Models (GMM)
   * HDBSCAN
-* 📉 Automatic feature scaling (StandardScaler)
-* 🔍 Dimensionality reduction using PCA
+* 📉 Automatic feature scaling using StandardScaler
+* 🔍 PCA-based dimensionality reduction
 * 📈 Interactive visualizations with Plotly
 * 📊 Cluster evaluation using Silhouette Score
-* ⚡ Real-time parameter tuning via Streamlit sidebar
-
----
+* ⚙️ Real-time clustering parameter tuning
+* 🌐 Interactive Streamlit dashboard
+* 🧾 Clustered customer data preview
 
 ## 🧠 Algorithms Used
 
 ### 🔹 K-Means
 
 * Partition-based clustering
-* Requires predefined number of clusters (k)
+* Requires a predefined number of clusters
+* Effective for identifying distinct customer groups
 
 ### 🔹 DBSCAN
 
 * Density-based clustering
-* Detects noise/outliers automatically
+* Detects noise and outliers automatically
+* Does not require a predefined number of clusters
 
-### 🔹 Gaussian Mixture Model (GMM)
+### 🔹 Gaussian Mixture Model
 
-* Probabilistic clustering
-* Soft clustering (data points can belong to multiple clusters)
+* Probabilistic clustering approach
+* Uses soft clustering to model customer groups
 
 ### 🔹 HDBSCAN
 
 * Hierarchical density-based clustering
-* Automatically determines cluster structure
-
----
+* Automatically identifies cluster structure
+* Handles noise and irregular cluster shapes
 
 ## 🛠️ Installation
 
-```bash id="cmdA"
+```bash
 git clone https://github.com/abdullahwaseem404/Insight-House.git
 pip install -r requirements.txt
 ```
 
----
-
 ## ▶️ Run the App
 
-```bash id="cmdB"
+```bash
 streamlit run app.py
 ```
 
----
-
 ## 🎯 How It Works
 
-1. Dataset is loaded and displayed
-2. Numerical features are scaled using StandardScaler
-3. PCA reduces data to 2D for visualization
-4. User selects clustering algorithm and parameters
-5. Model assigns clusters to customers
-6. Results are visualized using interactive charts
-
----
+1. 📂 Load and explore the customer dataset
+2. 🔢 Select numerical features
+3. ⚖️ Scale features using StandardScaler
+4. 📉 Reduce dimensions using PCA
+5. 🧠 Select and configure a clustering algorithm
+6. 👥 Assign customers to clusters
+7. 📊 Evaluate and visualize clustering results
 
 ## 📈 Outputs
 
 * 🎨 PCA-based cluster visualization
-* 📊 Cluster distribution bar chart
-* 🧾 Clustered dataset preview
-* 🧠 Automated insights summary
-* 📏 Silhouette score for evaluation
-
+* 📊 Cluster distribution chart
+* 🧾 Clustered customer dataset
+* 📏 Silhouette Score
+* 🧠 Automated clustering insights
 ---
